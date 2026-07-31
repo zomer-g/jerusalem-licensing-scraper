@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jerusalem-licensing-scraper"
+version = "1.0.0"
+description = "Scraper for the Jerusalem Municipality public building-licensing register (ykpubdata.jerusalem.muni.il)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Guy Zomer" }]
+keywords = ["jerusalem", "israel", "open-data", "building-permits", "scraper", "gis"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+  "Natural Language :: Hebrew",
+]
+dependencies = ["httpx>=0.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+jerusalem-licensing = "jerusalem_licensing.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/zomer-g/jerusalem-licensing-scraper"
+Source = "https://github.com/zomer-g/jerusalem-licensing-scraper"
+
+[tool.setuptools]
+packages = ["jerusalem_licensing"]
