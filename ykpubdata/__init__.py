@@ -6,7 +6,7 @@ the full contract.
 
 The whole public surface is one function::
 
-    from jerusalem_licensing import scrape
+    from ykpubdata import scrape
 
     result = scrape(corpus="all", run_mode="item", run_item="2026/0100.00")
     result.rows        # [{"מספר תיק": "2026/0100.00", "סטטוס": …, …}]

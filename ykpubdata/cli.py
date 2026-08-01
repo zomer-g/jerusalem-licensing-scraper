@@ -1,9 +1,9 @@
 """Command-line trigger: the same four modes the Python API exposes.
 
-    python -m jerusalem_licensing all     --max-docs 50 --out register.csv
-    python -m jerusalem_licensing new     --frontier 2026=2026/0200.00
-    python -m jerusalem_licensing status  --targets targets.txt --status "נדונה בוועדת המשנה"
-    python -m jerusalem_licensing item    2026/0100.00 --tabs teur,gush_helka --json -
+    python -m ykpubdata all     --max-docs 50 --out register.csv
+    python -m ykpubdata new     --frontier 2026=2026/0200.00
+    python -m ykpubdata status  --targets targets.txt --status "נדונה בוועדת המשנה"
+    python -m ykpubdata item    2026/0100.00 --tabs teur,gush_helka --json -
 
 Everything writes UTF-8 with a BOM when it writes CSV, because the audience for
 this data opens it in Excel and Excel reads a BOM-less Hebrew CSV as mojibake.
@@ -65,7 +65,7 @@ def _write_csv(path: str, columns: list[str], rows: list[dict]) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="jerusalem_licensing",
+        prog="ykpubdata",
         description="סקרייפר תיקי רישוי ובנייה — עיריית ירושלים",
     )
     parser.add_argument("mode", choices=["all", "new", "status", "item"],

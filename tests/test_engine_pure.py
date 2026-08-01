@@ -23,8 +23,8 @@ _ROOT = os.path.abspath(os.path.join(_HERE, ".."))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from jerusalem_licensing import engine as _engine  # noqa: E402
-from jerusalem_licensing.engine import (  # noqa: E402
+from ykpubdata import engine as _engine  # noqa: E402
+from ykpubdata.engine import (  # noqa: E402
     DOCUMENT_COLUMNS, DOCUMENT_TABLE, PROC_ARCHIV, PROC_GUSHIM, PROC_HEITER,
     PROC_HELKOT, PROC_SEARCH, PROC_STREETS, PROC_TABAS, SYSTEM_CODE_RISHUI,
     _attachments, _clean_helka, _document_rows, _documents, _extra_tables,

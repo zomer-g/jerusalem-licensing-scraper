@@ -16,8 +16,8 @@ _ROOT = os.path.abspath(os.path.join(_HERE, ".."))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from jerusalem_licensing import cli  # noqa: E402
-from jerusalem_licensing.types import TabularResult  # noqa: E402
+from ykpubdata import cli  # noqa: E402
+from ykpubdata.types import TabularResult  # noqa: E402
 
 
 @pytest.fixture()

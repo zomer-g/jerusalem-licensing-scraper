@@ -56,22 +56,22 @@ pip install -r requirements.txt
 
 ```bash
 # תיק בודד, עם לשוניות הפרטים שלו
-python -m jerusalem_licensing item 2026/0100.00 --tabs teur,gush_helka --documents
+python -m ykpubdata item 2026/0100.00 --tabs teur,gush_helka --documents
 
 # מה חדש מאז שהמספר הגבוה ביותר אצלך היה 2026/0200.00
-python -m jerusalem_licensing new --frontier 2026=2026/0200.00 --out new.csv
+python -m ykpubdata new --frontier 2026=2026/0200.00 --out new.csv
 
 # רשימת תיקים שאתה מחזיק (קובץ, מספר תיק בכל שורה)
-python -m jerusalem_licensing status --targets targets.txt --status "נדונה בוועדת המשנה"
+python -m ykpubdata status --targets targets.txt --status "נדונה בוועדת המשנה"
 
 # דגימה של 50 תיקים מהמאגר כולו, לבדיקה
-python -m jerusalem_licensing all --max-docs 50 --out sample.csv
+python -m ykpubdata all --max-docs 50 --out sample.csv
 ```
 
 ומאותו קוד ב-Python:
 
 ```python
-from jerusalem_licensing import scrape
+from ykpubdata import scrape
 
 result = scrape(run_mode="item", run_item="2026/0100.00",
                 tik_tabs=["teur", "gush_helka"], enrich_documents=True)
@@ -93,8 +93,10 @@ print(result.stats)                     # {"api_calls": 4, "rate_limit_hits": 0,
 * `tik` — תיק בודד: השורה שלו, המסמכים שלו, וכל לשונית פרטים כטבלה נפרדת
   (תיאור הבקשה, כתובות, גושים וחלקות, החלטות, תנאים, תהליכים, סקר).
 
-הפירוט המלא — כל עמודה, כל טבלה, מבנה הקבצים המצורפים, קודי היציאה, ומה קורה
-כשאין תוצאות — נמצא ב־**[docs/API.md](docs/API.md)**.
+**[docs/API.md](docs/API.md)** הוא החוזה המלא, ובראשו ארבע ריצות מוכנות
+להעתקה — כל הקורפוס, רשימת מספרי תיקים, לפי סטטוס, ורק מה שחדש — כל אחת עם
+דוגמת פלט אמיתית, ואחריהן פרק על חיבור הסקרייפר למכונה שרצה (cron, סכימת
+אחסון, וקודי היציאה שמבדילים "אין חדש" מ"נפל").
 
 ## היסטוריה, לא תמונת מצב
 
@@ -117,11 +119,11 @@ print(result.stats)                     # {"api_calls": 4, "rate_limit_hits": 0,
 ## מבנה
 
 ```
-jerusalem_licensing/
+ykpubdata/
     engine.py   הסקרייפר עצמו: הלקוח המווסת, הגילוי, ארבעת המצבים, בניית השורות
     types.py    TabularResult ו-FileAttachment — מה שחוזר
     cli.py      ממשק שורת פקודה
-tests/          53 מבחנים, ללא רשת
+tests/          60 מבחנים, ללא רשת
 docs/API.md     החוזה המלא
 ```
 
