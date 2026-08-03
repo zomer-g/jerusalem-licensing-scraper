@@ -280,3 +280,44 @@ def test_the_documents_corpus_can_be_targeted_and_stays_documents(monkeypatch):
     assert [f["name"] for f in result.fields] == DOCUMENT_COLUMNS
     assert result.rows and result.rows[0]["מספר תיק"] == "2026/0100.00"
     assert STAMP.match(result.rows[0][SAMPLE_COLUMN])
+
+
+# ── progress reporting during a long phase ───────────────────────────────────
+
+def test_the_enrichment_phase_reports_while_it_runs(monkeypatch):
+    """The phase that takes two thirds of a full run used to report nothing
+    until it finished: it was built on map(), whose results all arrive at once,
+    so the counter below only started after the LAST file came back. A 32-hour
+    phase was a black box, and a healthy run looked exactly like a dead one."""
+    seen = []
+    _install(monkeypatch, FakeClient({
+        PROC_SEARCH: lambda p: [dict(SEARCH_HIT, tik_num=p["misparTik"])],
+    }))
+    monkeypatch.setattr(_engine, "_SWEEP_CHUNK", 1000)
+    targets = [f"2026/{n:04d}.00" for n in range(1, 251)]
+
+    def progress(**kw):
+        if kw.get("phase") == "scraping" and "תיקים:" in (kw.get("message") or ""):
+            seen.append((kw["current"], kw["total"]))
+
+    result = scrape_ykpubdata(corpus="all", run_mode="status", run_targets=targets,
+                              tik_tabs=["teur"], enrich_documents=False,
+                              progress_callback=progress)
+    assert len(result.rows) == 250
+    # Reported every 100 files plus a final one — not a single report at the end.
+    assert seen == [(100, 250), (200, 250), (250, 250)]
+
+
+def test_results_are_keyed_by_their_file_not_by_completion_order(monkeypatch):
+    """imap yields as each completes, so order is not input order. Every row
+    must still carry ITS OWN file's data — the failure this guards against is
+    silent and total: every row correct in shape, wrong in content."""
+    _install(monkeypatch, FakeClient({
+        PROC_SEARCH: lambda p: [dict(SEARCH_HIT, tik_num=p["misparTik"])],
+        _engine.PROC_TEUR: lambda p: [{"shemSchuna": "שכונה-" + p["tikNum"]}],
+    }))
+    targets = ["2026/0100.00", "2026/0101.00", "2026/0102.00"]
+    result = scrape_ykpubdata(corpus="all", run_mode="status", run_targets=targets,
+                              tik_tabs=["teur"], enrich_documents=False)
+    for row in result.rows:
+        assert row["שכונה"] == "שכונה-" + row["מספר תיק"]

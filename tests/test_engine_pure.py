@@ -92,6 +92,12 @@ class FakeClient:
     def map(self, fn, items):
         return [fn(item) for item in items]
 
+    def imap(self, fn, items):
+        """Same contract as the real one: (item, result) as each completes.
+        Sequential here, so tests stay deterministic."""
+        for item in items:
+            yield item, fn(item)
+
     def close(self):
         pass
 

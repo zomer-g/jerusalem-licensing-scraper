@@ -409,8 +409,13 @@ class _Client:
         return self.call(PROC_SEARCH, params)
 
     def map(self, fn: Callable[[Any], Any], items: Iterable[Any]) -> list[Any]:
-        """Run ``fn`` over ``items`` on the client's thread pool. The rate
-        limiter, not the pool size, is what bounds the request rate."""
+        """Run ``fn`` over ``items`` on the client's thread pool, results in
+        input order. The rate limiter, not the pool size, bounds the request
+        rate.
+
+        Materialises everything before returning, so use it only where the
+        caller has nothing to report in the meantime — a chunk of the discovery
+        sweep, not a phase. For anything long, use ``imap``."""
         from concurrent.futures import ThreadPoolExecutor
 
         items = list(items)
@@ -418,6 +423,30 @@ class _Client:
             return []
         with ThreadPoolExecutor(self.concurrency) as pool:
             return list(pool.map(fn, items))
+
+    def imap(self, fn: Callable[[Any], Any], items: Iterable[Any]):
+        """Yield ``(item, result)`` as each completes, so a long phase can
+        report progress WHILE it runs.
+
+        This exists because ``map`` cannot. Enriching ~100k files is two thirds
+        of a full run — 32 hours — and building it on ``map`` meant the loop
+        that reports "N/100072" only started after the last file came back. The
+        phase was a black box for a day and a half: no percentage, no partial
+        result, and nothing to distinguish a healthy run from a dead one except
+        the heartbeat. Yielding on completion costs nothing and turns that into
+        a number that moves.
+
+        Unordered by design — the caller keys results by the ITEM it hands
+        back, not by position."""
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        items = list(items)
+        if not items:
+            return
+        with ThreadPoolExecutor(self.concurrency) as pool:
+            futures = {pool.submit(fn, item): item for item in items}
+            for future in as_completed(futures):
+                yield futures[future], future.result()
 
     def close(self) -> None:
         try:
@@ -1147,11 +1176,16 @@ def scrape_ykpubdata(
             progress("scraping", 0, len(ordered),
                      f"מעשיר {len(ordered)} תיקים ({per_file_calls} קריאות לתיק)…")
             done = 0
-            for tik, enriched in zip(ordered, client.map(
+            # imap, not map: this phase is two thirds of a full run, and on map
+            # the counter below only started after the LAST file came back — so
+            # a 32-hour phase reported nothing at all. Results arrive as they
+            # complete and are keyed by the file they belong to, not by
+            # position, so unordered completion changes nothing downstream.
+            for tik, enriched in client.imap(
                     lambda t: _enrich(client, t, system_code,
                                       want_documents=enrich_documents, tabs=tabs,
                                       permit_documents=permit_documents),
-                    ordered)):
+                    ordered):
                 per_tik[tik] = enriched
                 done += 1
                 if done % 100 == 0 or done == len(ordered):
